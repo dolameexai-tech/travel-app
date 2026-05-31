@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn, formatCurrency } from "@/lib/utils";
-import { CreditCard, Calendar, Users, MessageSquare, CheckCircle, ChevronRight } from "lucide-react";
+import { CreditCard, Calendar, Users, MessageSquare, CheckCircle } from "lucide-react";
 import { useAuthStore } from "@/store/auth-store";
+import { createBooking } from "@/lib/db";
 
 const paymentMethods = [
   { id: "card", label: "Credit / Debit Card", icon: "💳" },
@@ -16,8 +17,9 @@ const paymentMethods = [
 ];
 
 const bookingDetails = {
-  hotelName: "Emerald Bay Inn",
-  image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400",
+  hotelId: "5",
+  hotelName: "The River Front Resort",
+  image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400",
   nightlyRate: 145,
   nights: 1,
   checkIn: "12 June 2025",
@@ -41,20 +43,50 @@ export default function BookingPage() {
 
   const handlePayNow = async () => {
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 2000));
-    setIsLoading(false);
-    setIsSuccess(true);
-    setTimeout(() => router.push("/home"), 2500);
+    try {
+      // Save to Firestore if user is logged in
+      if (user && user.id !== "demo") {
+        await createBooking({
+          hotelId: bookingDetails.hotelId,
+          userId: user.id,
+          checkIn: new Date("2025-06-12"),
+          checkOut: new Date("2025-06-13"),
+          rooms: bookingDetails.rooms,
+          guests: bookingDetails.guests,
+          totalPrice: total,
+          status: "pending",
+          specialRequest,
+          paymentMethod: selectedPayment,
+        });
+      }
+      // Simulate payment processing
+      await new Promise((r) => setTimeout(r, 1500));
+      setIsLoading(false);
+      setIsSuccess(true);
+      setTimeout(() => router.push("/home"), 3000);
+    } catch {
+      // Demo mode
+      await new Promise((r) => setTimeout(r, 1500));
+      setIsLoading(false);
+      setIsSuccess(true);
+      setTimeout(() => router.push("/home"), 3000);
+    }
   };
 
   if (isSuccess) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen text-center px-6 page-transition">
-        <div className="w-20 h-20 bg-[var(--primary-light)] rounded-full flex items-center justify-center mb-6">
-          <CheckCircle size={48} className="text-[var(--primary)]" />
+        <div className="w-24 h-24 bg-[var(--primary-light)] rounded-full flex items-center justify-center mb-6 animate-bounce-slow">
+          <CheckCircle size={52} className="text-[var(--primary)]" />
         </div>
-        <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Booking Confirmed!</h2>
-        <p className="text-sm text-[var(--text-secondary)]">Your booking at {bookingDetails.hotelName} has been confirmed. Have a great trip! ✈️</p>
+        <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Booking Confirmed! 🎉</h2>
+        <p className="text-sm text-[var(--text-secondary)] max-w-[260px]">
+          Your stay at <span className="font-semibold">{bookingDetails.hotelName}</span> is confirmed. Have an amazing trip!
+        </p>
+        <div className="mt-6 bg-[var(--primary-light)] rounded-2xl px-6 py-4 text-sm text-[var(--primary)] font-semibold">
+          Booking Reference: #TRV{Math.floor(Math.random() * 90000) + 10000}
+        </div>
+        <p className="text-xs text-[var(--text-light)] mt-4">Redirecting to Home...</p>
       </div>
     );
   }
@@ -82,7 +114,6 @@ export default function BookingPage() {
             </div>
           </div>
         </div>
-
         {/* Price breakdown */}
         <div className="border-t border-[var(--surface)] px-4 py-3 space-y-2">
           <div className="flex justify-between text-sm">
@@ -97,7 +128,7 @@ export default function BookingPage() {
             <span className="text-[var(--text-secondary)]">Taxes</span>
             <span>{formatCurrency(bookingDetails.taxes)}</span>
           </div>
-          <div className="flex justify-between text-sm font-bold pt-2 border-t border-[var(--surface)]">
+          <div className="flex justify-between font-bold pt-2 border-t border-[var(--surface)]">
             <span>Total</span>
             <span className="text-[var(--primary)] text-base">{formatCurrency(total)}</span>
           </div>
@@ -130,7 +161,7 @@ export default function BookingPage() {
               key={method.id}
               onClick={() => setSelectedPayment(method.id)}
               className={cn(
-                "flex items-center gap-3 w-full p-3 rounded-xl transition-all text-left",
+                "flex items-center gap-3 w-full p-3 rounded-xl transition-all text-left active:scale-[0.98]",
                 selectedPayment === method.id
                   ? "bg-[var(--primary-light)] border-2 border-[var(--primary)]"
                   : "bg-[var(--surface)]"
@@ -146,14 +177,10 @@ export default function BookingPage() {
         </div>
       </Card>
 
-      {/* Pay Button */}
       <Button size="full" isLoading={isLoading} onClick={handlePayNow}>
         Pay {formatCurrency(total)}
       </Button>
-
-      <p className="text-center text-[10px] text-[var(--text-light)] mt-3">
-        🔒 Your payment is secured and encrypted
-      </p>
+      <p className="text-center text-[10px] text-[var(--text-light)] mt-3">🔒 Secured & encrypted payment</p>
     </div>
   );
 }

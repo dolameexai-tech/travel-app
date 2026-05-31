@@ -9,7 +9,7 @@ const tabs = [
   { href: "/home", icon: Home, label: "Home" },
   { href: "/search", icon: Search, label: "Search" },
   { href: "/explore", icon: Compass, label: "Explore" },
-  { href: "/booking", icon: Calendar, label: "Trips" },
+  { href: "/booking/history", icon: Calendar, label: "Trips" },
   { href: "/account", icon: User, label: "Profile" },
 ];
 

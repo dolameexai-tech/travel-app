@@ -8,35 +8,55 @@ export default function WelcomePage() {
   const router = useRouter();
 
   return (
-    <MobileLayout noPadding className="relative overflow-hidden">
-      {/* Wave background */}
-      <div className="absolute inset-0 wave-bg" />
+    <MobileLayout noPadding className="relative overflow-hidden bg-white">
+      {/* Full-screen background image */}
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: "url(https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800)" }}
+      />
+      {/* Gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/60" />
 
-      {/* Decorative waves */}
-      <svg className="absolute top-0 right-0 w-[70%] h-full opacity-40" viewBox="0 0 400 800" fill="none">
-        <path d="M200 0C300 200 100 400 300 600C400 700 350 800 400 800V0H200Z" fill="rgba(45,159,111,0.15)" />
-      </svg>
-      <svg className="absolute top-0 right-0 w-[50%] h-full opacity-30" viewBox="0 0 400 800" fill="none">
-        <path d="M300 0C400 150 200 350 350 550C400 650 380 800 400 800V0H300Z" fill="rgba(45,159,111,0.12)" />
-      </svg>
-
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center min-h-screen px-8">
-        <h1 className="text-5xl font-bold text-[var(--text-primary)] italic mb-4">
-          Welcome
-        </h1>
-        <p className="text-[var(--text-secondary)] text-center text-sm max-w-[250px]">
-          Discover amazing destinations around the world
-        </p>
+      {/* Top: Logo */}
+      <div className="relative z-10 pt-16 px-8">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
+            <span className="text-white text-xs font-bold">T</span>
+          </div>
+          <span className="text-white/90 text-sm font-semibold tracking-widest uppercase">Traveler</span>
+        </div>
       </div>
 
-      {/* Next button */}
-      <button
-        onClick={() => router.push("/tour")}
-        className="absolute bottom-12 right-8 z-10 w-14 h-14 bg-white rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform active:scale-95"
-      >
-        <ArrowRight size={22} className="text-[var(--primary)]" />
-      </button>
+      {/* Bottom: Content */}
+      <div className="absolute bottom-0 left-0 right-0 z-10 px-8 pb-14">
+        <p className="text-white/60 text-xs uppercase tracking-widest font-semibold mb-3">Begin your journey</p>
+        <h1 className="text-4xl font-bold text-white leading-tight mb-2">
+          Find the places
+        </h1>
+        <h1 className="text-4xl font-bold text-white italic leading-tight mb-4">
+          worth the journey.
+        </h1>
+        <p className="text-white/70 text-sm leading-relaxed mb-8">
+          A curated atlas of stays — caldera caves, jungle villas, alpine cabins.
+        </p>
+
+        {/* Progress dots */}
+        <div className="flex items-center justify-between">
+          <div className="flex gap-2">
+            <div className="w-8 h-1.5 bg-white rounded-full" />
+            <div className="w-2 h-1.5 bg-white/30 rounded-full" />
+            <div className="w-2 h-1.5 bg-white/30 rounded-full" />
+          </div>
+
+          {/* Next button */}
+          <button
+            onClick={() => router.push("/tour")}
+            className="flex items-center gap-2 bg-white text-[var(--primary)] px-6 py-3 rounded-full font-semibold text-sm shadow-lg active:scale-95 transition-transform"
+          >
+            Next <ArrowRight size={16} />
+          </button>
+        </div>
+      </div>
     </MobileLayout>
   );
 }

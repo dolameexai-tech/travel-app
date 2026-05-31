@@ -1,70 +1,105 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Header } from "@/components/layout/header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { CreditCard, Calendar, Users, MessageSquare } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
+import { CreditCard, Calendar, Users, MessageSquare, CheckCircle, ChevronRight } from "lucide-react";
+import { useAuthStore } from "@/store/auth-store";
+
+const paymentMethods = [
+  { id: "card", label: "Credit / Debit Card", icon: "💳" },
+  { id: "paypal", label: "PayPal", icon: "🅿️" },
+  { id: "apple", label: "Apple Pay", icon: "🍎" },
+];
+
+const bookingDetails = {
+  hotelName: "Emerald Bay Inn",
+  image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400",
+  nightlyRate: 145,
+  nights: 1,
+  checkIn: "12 June 2025",
+  checkOut: "13 June 2025",
+  rooms: 1,
+  guests: 2,
+  serviceFee: 12,
+  taxes: 18,
+};
 
 export default function BookingPage() {
   const router = useRouter();
+  const { user } = useAuthStore();
   const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [specialRequest, setSpecialRequest] = useState("");
+  const [selectedPayment, setSelectedPayment] = useState("card");
 
-  const bookingDetails = {
-    hotelName: "Emerald Bay Inn",
-    nightlyRate: 145,
-    nights: 1,
-    checkIn: "12 June 2025",
-    checkOut: "13 June 2025",
-    rooms: 1,
-    guests: 2,
-    total: 145,
-  };
+  const subtotal = bookingDetails.nightlyRate * bookingDetails.nights;
+  const total = subtotal + bookingDetails.serviceFee + bookingDetails.taxes;
 
-  const handlePayNow = () => {
+  const handlePayNow = async () => {
     setIsLoading(true);
-    setTimeout(() => {
-      router.push("/success");
-    }, 2000);
+    await new Promise((r) => setTimeout(r, 2000));
+    setIsLoading(false);
+    setIsSuccess(true);
+    setTimeout(() => router.push("/home"), 2500);
   };
+
+  if (isSuccess) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen text-center px-6 page-transition">
+        <div className="w-20 h-20 bg-[var(--primary-light)] rounded-full flex items-center justify-center mb-6">
+          <CheckCircle size={48} className="text-[var(--primary)]" />
+        </div>
+        <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Booking Confirmed!</h2>
+        <p className="text-sm text-[var(--text-secondary)]">Your booking at {bookingDetails.hotelName} has been confirmed. Have a great trip! ✈️</p>
+      </div>
+    );
+  }
 
   return (
     <div className="pt-2 pb-8 page-transition">
-      <Header title="Payment" showBack />
+      <Header title="Confirm Booking" showBack />
 
-      {/* Hotel Info */}
-      <Card variant="elevated" className="mb-4">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-[var(--primary)] rounded-full flex items-center justify-center">
-            <CreditCard size={20} className="text-white" />
-          </div>
-          <div>
+      {/* Hotel summary */}
+      <Card variant="elevated" padding="none" className="mb-4 overflow-hidden">
+        <div className="flex gap-3 p-4">
+          <div
+            className="w-20 h-20 rounded-xl bg-cover bg-center flex-shrink-0"
+            style={{ backgroundImage: `url(${bookingDetails.image})` }}
+          />
+          <div className="flex-1">
             <h3 className="font-bold text-sm">{bookingDetails.hotelName}</h3>
-            <p className="text-xs text-[var(--text-light)]">{formatCurrency(bookingDetails.nightlyRate)} / night/day</p>
+            <div className="flex items-center gap-2 mt-2 text-xs text-[var(--text-secondary)]">
+              <Calendar size={12} className="text-[var(--primary)]" />
+              <span>{bookingDetails.checkIn} → {bookingDetails.checkOut}</span>
+            </div>
+            <div className="flex items-center gap-2 mt-1 text-xs text-[var(--text-secondary)]">
+              <Users size={12} className="text-[var(--primary)]" />
+              <span>{bookingDetails.rooms} room · {bookingDetails.guests} guests</span>
+            </div>
           </div>
         </div>
 
-        <div className="space-y-3">
+        {/* Price breakdown */}
+        <div className="border-t border-[var(--surface)] px-4 py-3 space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-[var(--text-secondary)]">Check In</span>
-            <span className="font-medium">{bookingDetails.checkIn}</span>
+            <span className="text-[var(--text-secondary)]">{formatCurrency(bookingDetails.nightlyRate)} × {bookingDetails.nights} night</span>
+            <span>{formatCurrency(subtotal)}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-[var(--text-secondary)]">Check Out</span>
-            <span className="font-medium">{bookingDetails.checkOut}</span>
+            <span className="text-[var(--text-secondary)]">Service fee</span>
+            <span>{formatCurrency(bookingDetails.serviceFee)}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-[var(--text-secondary)]">For</span>
-            <span className="font-medium">{bookingDetails.rooms} Room, {bookingDetails.guests} Guests</span>
+            <span className="text-[var(--text-secondary)]">Taxes</span>
+            <span>{formatCurrency(bookingDetails.taxes)}</span>
           </div>
-          <div className="h-[1px] bg-[var(--surface)]" />
-          <div className="flex justify-between text-sm">
-            <span className="text-[var(--text-secondary)]">Total</span>
-            <span className="font-bold text-lg">{formatCurrency(bookingDetails.total)}</span>
+          <div className="flex justify-between text-sm font-bold pt-2 border-t border-[var(--surface)]">
+            <span>Total</span>
+            <span className="text-[var(--primary)] text-base">{formatCurrency(total)}</span>
           </div>
         </div>
       </Card>
@@ -72,39 +107,53 @@ export default function BookingPage() {
       {/* Special Request */}
       <Card variant="elevated" className="mb-4">
         <h3 className="font-bold text-sm mb-3 flex items-center gap-2">
-          <MessageSquare size={16} className="text-[var(--primary)]" />
+          <MessageSquare size={15} className="text-[var(--primary)]" />
           Special Request
         </h3>
         <textarea
-          placeholder="Any special request..."
+          placeholder="Any special requests for the hotel..."
           value={specialRequest}
           onChange={(e) => setSpecialRequest(e.target.value)}
-          className="w-full px-3 py-2.5 bg-[var(--surface)] rounded-[var(--radius-md)] text-sm resize-none h-20 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
+          className="w-full px-3 py-2.5 bg-[var(--surface)] rounded-xl text-sm resize-none h-20 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
         />
       </Card>
 
       {/* Payment Method */}
       <Card variant="elevated" className="mb-6">
-        <h3 className="font-bold text-sm mb-3">Payment Method</h3>
+        <h3 className="font-bold text-sm mb-3 flex items-center gap-2">
+          <CreditCard size={15} className="text-[var(--primary)]" />
+          Payment Method
+        </h3>
         <div className="space-y-2">
-          {["Credit Card", "PayPal", "Apple Pay"].map((method, i) => (
-            <label key={method} className="flex items-center gap-3 p-3 bg-[var(--surface)] rounded-[var(--radius-md)] cursor-pointer">
-              <input
-                type="radio"
-                name="payment"
-                defaultChecked={i === 0}
-                className="w-4 h-4 accent-[var(--primary)]"
-              />
-              <span className="text-sm font-medium">{method}</span>
-            </label>
+          {paymentMethods.map((method) => (
+            <button
+              key={method.id}
+              onClick={() => setSelectedPayment(method.id)}
+              className={cn(
+                "flex items-center gap-3 w-full p-3 rounded-xl transition-all text-left",
+                selectedPayment === method.id
+                  ? "bg-[var(--primary-light)] border-2 border-[var(--primary)]"
+                  : "bg-[var(--surface)]"
+              )}
+            >
+              <span className="text-xl">{method.icon}</span>
+              <span className="text-sm font-medium flex-1">{method.label}</span>
+              {selectedPayment === method.id && (
+                <CheckCircle size={16} className="text-[var(--primary)]" />
+              )}
+            </button>
           ))}
         </div>
       </Card>
 
       {/* Pay Button */}
       <Button size="full" isLoading={isLoading} onClick={handlePayNow}>
-        Pay Now
+        Pay {formatCurrency(total)}
       </Button>
+
+      <p className="text-center text-[10px] text-[var(--text-light)] mt-3">
+        🔒 Your payment is secured and encrypted
+      </p>
     </div>
   );
 }

@@ -2,86 +2,107 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Mountain, Car, Globe, ArrowRight } from "lucide-react";
 
 const slides = [
   {
-    icon: Mountain,
-    title: "Explore Destinations",
-    description: "Discover the places for your trip in the world and feel great.",
-    color: "#E8F5EE",
+    image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=800",
+    eyebrow: "Discover",
+    title: "Sleep where\nthe water",
+    titleItalic: "meets the sky.",
+    description: "Hand-picked homes and hideaways, vetted for the view and the welcome.",
   },
   {
-    icon: Car,
-    title: "Choose a Destination",
-    description: "Select a place for your trip easily and know the exact cost of the tour.",
-    color: "#E3F0E8",
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800",
+    eyebrow: "Explore",
+    title: "Immerse in\nculture and",
+    titleItalic: "local life.",
+    description: "From rice terraces to ancient temples — experiences you'll never forget.",
   },
   {
-    icon: Globe,
-    title: "Fly to Destination",
-    description: "Finally, get ready for the tour and go to your desire destination.",
-    color: "#DCE8E0",
+    image: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=800",
+    eyebrow: "Go",
+    title: "Plan it all\nin one",
+    titleItalic: "quiet place.",
+    description: "From first spark to day-by-day itinerary — your whole trip, beautifully kept.",
   },
 ];
 
 export function OnboardingSlider() {
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [current, setCurrent] = useState(0);
   const router = useRouter();
 
-  const handleNext = () => {
-    if (currentSlide < slides.length - 1) {
-      setCurrentSlide(currentSlide + 1);
+  const goNext = () => {
+    if (current < slides.length - 1) {
+      setCurrent(current + 1);
     } else {
       router.push("/register");
     }
   };
 
-  const slide = slides[currentSlide];
+  const slide = slides[current];
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen px-8 text-center">
-      <div className="w-32 h-32 rounded-full flex items-center justify-center mb-8" style={{ backgroundColor: slide.color }}>
-        <slide.icon size={64} className="text-[var(--primary)]" />
-      </div>
+    <div className="relative min-h-screen overflow-hidden">
+      {/* Background image */}
+      <div
+        className="absolute inset-0 bg-cover bg-center transition-all duration-700"
+        style={{ backgroundImage: `url(${slide.image})` }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/70" />
 
-      <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-3">{slide.title}</h2>
-      <p className="text-sm text-[var(--text-secondary)] max-w-[280px] leading-relaxed">{slide.description}</p>
-
-      {/* Dot indicators */}
-      <div className="flex gap-2 mt-8 mb-10">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            className={cn(
-              "h-2.5 rounded-full transition-all duration-300",
-              index === currentSlide ? "w-8 bg-[var(--primary)]" : "w-2.5 bg-[var(--surface-dark)]"
-            )}
-          />
-        ))}
-      </div>
-
-      <Button size="full" onClick={handleNext} className="gap-2">
-        {currentSlide < slides.length - 1 ? (
-          <>
-            Next <ArrowRight size={18} />
-          </>
-        ) : (
-          "Get Started"
-        )}
-      </Button>
-
-      {currentSlide < slides.length - 1 && (
+      {/* Top: Skip */}
+      <div className="absolute top-14 right-6 z-10">
         <button
           onClick={() => router.push("/register")}
-          className="mt-4 text-sm text-[var(--text-light)] hover:text-[var(--text-secondary)]"
+          className="text-white/70 text-sm font-medium bg-black/20 backdrop-blur-sm px-4 py-1.5 rounded-full"
         >
           Skip
         </button>
-      )}
+      </div>
+
+      {/* Bottom: Content */}
+      <div className="absolute bottom-0 left-0 right-0 z-10 px-8 pb-14">
+        <p className="text-white/60 text-xs uppercase tracking-widest font-semibold mb-3">{slide.eyebrow}</p>
+        <h2 className="text-4xl font-bold text-white leading-tight whitespace-pre-line">
+          {slide.title}
+        </h2>
+        <h2 className="text-4xl font-bold text-white italic leading-tight mb-4">
+          {slide.titleItalic}
+        </h2>
+        <p className="text-white/70 text-sm leading-relaxed mb-8">
+          {slide.description}
+        </p>
+
+        <div className="flex items-center justify-between">
+          {/* Dot indicators */}
+          <div className="flex gap-2">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrent(i)}
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-300",
+                  i === current ? "w-8 bg-white" : "w-2 bg-white/30"
+                )}
+              />
+            ))}
+          </div>
+
+          {/* Next / Begin button */}
+          <button
+            onClick={goNext}
+            className="flex items-center gap-2 bg-white text-[var(--primary)] px-6 py-3 rounded-full font-semibold text-sm shadow-lg active:scale-95 transition-transform"
+          >
+            {current < slides.length - 1 ? (
+              <><ArrowRight size={16} /> Next</>
+            ) : (
+              <><ArrowRight size={16} /> Begin</>
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

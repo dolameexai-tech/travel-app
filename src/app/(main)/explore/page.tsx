@@ -1,33 +1,43 @@
 "use client";
 
-import { useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
-import { HotelCard } from "@/components/features/hotel-card";
-import { cn } from "@/lib/utils";
+import { useState, useMemo } from "react";
+import { Search, SlidersHorizontal, Heart, Star, MapPin } from "lucide-react";
+import { cn, formatCurrency } from "@/lib/utils";
+import { hotels, getHotelsByCategory } from "@/lib/mock-data";
+import Link from "next/link";
 
-const categories = ["All", "Hotels", "Resorts", "Villas", "Hostels"];
-
-const allDestinations = [
-  { id: "1", name: "Bermuda Triangle", location: "Atlantic Ocean", price: 1200, rating: 4.8, image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400" },
-  { id: "2", name: "Bali Paradise", location: "Indonesia", price: 850, rating: 4.9, image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400" },
-  { id: "3", name: "Swiss Alps", location: "Switzerland", price: 2100, rating: 4.7, image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=400" },
-  { id: "4", name: "The River Front Resort", location: "New York, US", price: 145, rating: 4.5, image: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400" },
-  { id: "5", name: "Grand Palace Hotel", location: "Bangkok, TH", price: 230, rating: 4.6, image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400" },
-  { id: "6", name: "Marina Bay Sands", location: "Singapore", price: 450, rating: 4.8, image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=400" },
-];
+const categories = ["All", "Hotel", "Resort", "Villa", "Hostel"];
 
 export default function ExplorePage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [favorites, setFavorites] = useState<string[]>([]);
+
+  const results = useMemo(() => {
+    let list = getHotelsByCategory(activeCategory);
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter((h) => h.name.toLowerCase().includes(q) || h.location.toLowerCase().includes(q));
+    }
+    return list;
+  }, [activeCategory, searchQuery]);
+
+  const toggleFav = (id: string) => {
+    setFavorites((prev) => prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]);
+  };
 
   return (
-    <div className="pt-6 page-transition">
-      <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">Explore</h1>
+    <div className="pt-6 pb-4 page-transition">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Explore</h1>
+        <span className="text-sm text-[var(--text-light)]">{results.length} stays</span>
+      </div>
 
       {/* Search */}
       <div className="flex items-center gap-2 mb-4">
-        <div className="flex-1 flex items-center gap-3 px-4 py-3 bg-[var(--surface)] rounded-[var(--radius-lg)]">
-          <Search size={18} className="text-[var(--text-light)]" />
+        <div className="flex-1 flex items-center gap-2 px-4 py-3 bg-[var(--surface)] rounded-xl">
+          <Search size={16} className="text-[var(--text-light)] flex-shrink-0" />
           <input
             type="text"
             placeholder="Search destinations..."
@@ -36,21 +46,21 @@ export default function ExplorePage() {
             className="bg-transparent text-sm flex-1 focus:outline-none"
           />
         </div>
-        <button className="w-12 h-12 bg-[var(--primary)] rounded-[var(--radius-md)] flex items-center justify-center">
+        <button className="w-11 h-11 bg-[var(--primary)] rounded-xl flex items-center justify-center flex-shrink-0">
           <SlidersHorizontal size={18} className="text-white" />
         </button>
       </div>
 
       {/* Categories */}
-      <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
+      <div className="flex gap-2 mb-5 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
             className={cn(
-              "px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all",
+              "px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex-shrink-0",
               activeCategory === cat
-                ? "bg-[var(--primary)] text-white"
+                ? "bg-[var(--primary)] text-white shadow-md"
                 : "bg-[var(--surface)] text-[var(--text-secondary)]"
             )}
           >
@@ -61,8 +71,38 @@ export default function ExplorePage() {
 
       {/* Grid */}
       <div className="grid grid-cols-2 gap-3">
-        {allDestinations.map((dest) => (
-          <HotelCard key={dest.id} {...dest} variant="vertical" />
+        {results.map((hotel) => (
+          <Link key={hotel.id} href={`/hotel/${hotel.id}`}>
+            <div className="bg-white rounded-2xl overflow-hidden shadow-sm active:scale-[0.98] transition-transform">
+              <div className="relative h-36">
+                <div
+                  className="w-full h-full bg-cover bg-center"
+                  style={{ backgroundImage: `url(${hotel.images[0]})` }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                <button
+                  onClick={(e) => { e.preventDefault(); toggleFav(hotel.id); }}
+                  className="absolute top-2 right-2 w-7 h-7 bg-white/90 rounded-full flex items-center justify-center"
+                >
+                  <Heart size={12} className={favorites.includes(hotel.id) ? "fill-red-500 text-red-500" : "text-[var(--text-light)]"} />
+                </button>
+                <div className="absolute bottom-2 left-2">
+                  <div className="flex items-center gap-1 bg-white/90 px-1.5 py-0.5 rounded-full">
+                    <Star size={9} className="text-yellow-400 fill-yellow-400" />
+                    <span className="text-[10px] font-bold">{hotel.rating}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-2.5">
+                <h3 className="font-bold text-xs text-[var(--text-primary)] line-clamp-1">{hotel.name}</h3>
+                <div className="flex items-center gap-0.5 mt-0.5">
+                  <MapPin size={9} className="text-[var(--text-light)]" />
+                  <span className="text-[10px] text-[var(--text-light)] line-clamp-1">{hotel.location}</span>
+                </div>
+                <p className="text-xs font-bold text-[var(--primary)] mt-1.5">{formatCurrency(hotel.price)}<span className="text-[9px] font-normal text-[var(--text-light)]">/night</span></p>
+              </div>
+            </div>
+          </Link>
         ))}
       </div>
     </div>

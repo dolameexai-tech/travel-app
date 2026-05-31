@@ -8,9 +8,28 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Traveler - Travel App",
-  description: "Discover destinations, book hotels, and plan your dream trip",
+  title: "Traveler - Find Places Worth the Journey",
+  description: "A curated atlas of stays — caldera caves, jungle villas, alpine cabins. Discover destinations, book hotels, and plan your dream trip.",
   manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Traveler",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  openGraph: {
+    type: "website",
+    title: "Traveler - Travel App",
+    description: "Find the places worth the journey.",
+    siteName: "Traveler",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Traveler - Travel App",
+    description: "Find the places worth the journey.",
+  },
 };
 
 export const viewport: Viewport = {
@@ -28,6 +47,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} h-full`}>
+      <head>
+        <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="mobile-web-app-capable" content="yes" />
+      </head>
       <body className="min-h-full bg-[var(--surface)]">{children}</body>
     </html>
   );
